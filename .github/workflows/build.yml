@@ -5,23 +5,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip and fix structure
+      - name: Unzip project
         run: |
           unzip -o Riyviel_V1_Final.zip
           ls -R | head -n 100
-          # Kalau project-nya ke-sarang di dalam folder, pindahin ke atas
-          if [ ! -d app ] && [ -d */app ]; then
-            echo "Moving nested project to root..."
-            shopt -s dotglob
-            mv */* .
-          fi
-          ls -la
-      - name: Create Gradle files
+      - name: Fix all Gradle files
         run: |
           cat > settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
-          rootProject.name = 'Riyviel'
+          rootProject.name = "Riyviel"
           include ':app'
           EOF
           cat > build.gradle <<'EOF'
@@ -29,11 +22,6 @@ jobs:
             id 'com.android.application' version '8.2.2' apply false
             id 'org.jetbrains.kotlin.android' version '1.9.22' apply false
           }
-          EOF
-          cat > gradle.properties <<'EOF'
-          org.gradle.jvmargs=-Xmx2g
-          android.useAndroidX=true
-          kotlin.code.style=official
           EOF
           cat > app/build.gradle <<'EOF'
           plugins {
@@ -51,7 +39,10 @@ jobs:
               versionName '1.0'
             }
             buildTypes { release { minifyEnabled false } }
-            compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+            compileOptions {
+              sourceCompatibility JavaVersion.VERSION_17
+              targetCompatibility JavaVersion.VERSION_17
+            }
             kotlinOptions { jvmTarget = '17' }
           }
           dependencies {
@@ -60,12 +51,11 @@ jobs:
             implementation 'com.google.android.material:material:1.11.0'
           }
           EOF
-          cat app/build.gradle
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Setup Gradle 8.6
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.6'
