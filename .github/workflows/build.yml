@@ -12,9 +12,9 @@ jobs:
       - name: Fix all Gradle files
         run: |
           cat > gradle.properties <<'EOF'
-          org.gradle.jvmargs=-Xmx2048m
           android.useAndroidX=true
           android.enableJetifier=true
+          org.gradle.jvmargs=-Xmx2g
           EOF
           cat > settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
