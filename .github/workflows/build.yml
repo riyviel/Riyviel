@@ -16,9 +16,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
       - name: Build APK
-        run: |
-          cd Riyviel_V1_Final || cd .
-          gradle assembleDebug --stacktrace
+        run: gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: Riyviel-APK
